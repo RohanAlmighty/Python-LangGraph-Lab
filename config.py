@@ -1,5 +1,5 @@
 """
-CLI and provider configuration loader for Python-LangChain-Lab.
+CLI and provider configuration loader for Python-LangGraph-Lab.
 """
 
 import argparse
@@ -8,6 +8,10 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Optional
+
+from langchain_openai import ChatOpenAI
+
+ChatModel = ChatOpenAI
 
 # Default model settings for lessons that build a model. Command-line values override these.
 DEFAULT_SETTINGS: Dict[str, object] = {"temperature": 0.2, "max_tokens": 2048}
@@ -122,4 +126,22 @@ def load_config() -> RunConfig:
         base_url=str(provider["base_url"]),
         api_key=api_key,
         model_options=model_options,
+    )
+
+
+def create_chat_model(config: RunConfig) -> ChatModel:
+    """Create a chat model from the run configuration.
+
+    All providers speak the OpenAI API, so we use ``ChatOpenAI`` with the provider's base URL.
+
+    :param config: Run configuration from the command line and ``providers.json``.
+    :return: Configured chat model ready to invoke.
+    """
+    settings: Dict[str, object] = {**DEFAULT_SETTINGS, **config.model_options}
+    return ChatOpenAI(
+        model=config.model,
+        base_url=config.base_url,
+        api_key=config.api_key,
+        use_responses_api=True,
+        **settings,
     )
