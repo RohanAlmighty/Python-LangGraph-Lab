@@ -32,11 +32,11 @@ Run a lesson by passing its module name to `python -m`. Each lesson takes the sa
 uv run python -m lessons.state_and_nodes "What is a LangGraph state?"
 ```
 
-Or run the latest lesson (`state_and_nodes`) through the entry point, or pick any lesson with `--lesson`:
+Or run the latest lesson (`conditional_routing`) through the entry point, or pick any lesson with `--lesson`:
 
 ```bash
-uv run python main.py "What is a LangGraph state?"
-uv run python main.py --lesson state_and_nodes "What is a LangGraph state?"
+uv run python main.py "Should I learn Rust?"
+uv run python main.py --lesson state_and_nodes "What is Apple?"
 ```
 
 Or run interactively (you will be prompted to type a question):
@@ -60,7 +60,7 @@ cp .env.example .env
 
 | Flag | Description |
 | --- | --- |
-| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `state_and_nodes`). |
+| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `conditional_routing`). |
 | `prompt` | Positional prompt text. Omit to enter interactively. |
 | `--provider` | Provider key from `providers.json` (`ollama` or `groq`). |
 | `--model` | Model alias from `providers.json` (e.g. `qwen4b`, `qwen8b`) or full model name. |
@@ -72,6 +72,7 @@ cp .env.example .env
 
 - `lessons/`: One file per LangGraph topic. Read and edit these while learning. New lessons are registered in `lessons/__init__.py`.
   - `state_and_nodes.py`: Define a `TypedDict` state, write nodes that return partial updates, and wire them with `START`, edges, and `END`. One node calls the chat model to answer the question.
+  - `conditional_routing.py`: A model node labels the question as `factual` or `opinion`, and `add_conditional_edges` sends it to one of two answer nodes.
 - `main.py`: Entry point that runs the latest lesson by default, or any lesson via `--lesson`.
 - `config.py`: CLI argument parsing, environment variable lookup, provider config loading, and `create_chat_model`.
 - `providers.json`: Provider endpoints, default models, and reasoning settings.
@@ -82,7 +83,7 @@ cp .env.example .env
 Each lesson builds on the one before it. Items are checked off after they are tested live.
 
 - [ ] **State and nodes**: [`lessons/state_and_nodes.py`](lessons/state_and_nodes.py). Define a `TypedDict` state, write nodes that return partial updates, connect them in a `StateGraph`, and call `invoke`. One node calls the chat model through `create_chat_model`.
-- [ ] **Edges and conditional routing**: Branch to different nodes with `add_conditional_edges`.
+- [ ] **Edges and conditional routing**: [`lessons/conditional_routing.py`](lessons/conditional_routing.py). A model node labels the question, and `add_conditional_edges` routes to one of two answer nodes.
 - [ ] **Reducers and messages**: Append to state with `Annotated` reducers and `add_messages`.
 - [ ] **Tool-calling loop**: Build the model -> tools -> model loop by hand with `ToolNode` and a conditional edge.
 - [ ] **Checkpointers**: Keep memory across turns with `InMemorySaver` and `thread_id` (replacing `RunnableWithMessageHistory`).
@@ -99,3 +100,9 @@ Each lesson builds on the one before it. Items are checked off after they are te
 - The graph is built with `StateGraph(...)`, then `compile()` turns it into a runnable object. Use `invoke` to run it and get the final state back.
 - The `answer_question` node calls the model, so start Ollama or set `GROQ_API_KEY` first. The shared flags (`--provider`, `--model`, `--temperature`, `--max-tokens`) apply to that call.
 - The node receives the model through `functools.partial`, so the node itself stays a plain function of the state.
+
+### Edges and conditional routing
+
+- `add_conditional_edges(source, route, path_map)` runs `route` on the state after `source` finishes. The string it returns is looked up in `path_map` to pick the next node.
+- The classify node reads the label from the last word of the reply, because small models often add extra text before the label. Check this with a live run.
+- Both branches end at `write_report`, so the graph still finishes in one place.
