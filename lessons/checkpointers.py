@@ -1,17 +1,20 @@
 """
-Lesson 5: keep memory across turns with ``InMemorySaver`` and ``thread_id``.
+Lesson 5: persist memory across process restarts with ``SqliteSaver`` and ``thread_id``.
 
-- Checkpointer: ``builder.compile(checkpointer=InMemorySaver())`` saves state after every node.
+- Checkpointer: ``builder.compile(checkpointer=checkpointer)`` saves state after every node
+  into a local SQLite database (``.checkpoints.db``).
 - Thread config: passing ``{"configurable": {"thread_id": "session-1"}}`` loads prior messages
-  automatically, so each ``invoke`` only passes the new user message.
-- Isolation: a different ``thread_id`` starts with an empty history.
+  from disk, so running the script a second time resumes the same conversation.
+- State inspection: ``graph.get_state(thread)`` reads back the saved message history.
 """
 
 from functools import partial
+from pathlib import Path
 from typing import Annotated, Dict, List, TypedDict
 
 from langchain_core.messages import AnyMessage, HumanMessage
-from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.graph.state import CompiledStateGraph
@@ -19,8 +22,8 @@ from langgraph.graph.state import CompiledStateGraph
 from config import ChatModel, RunConfig, create_chat_model, load_config
 
 SYSTEM_PROMPT: str = "You are a helpful assistant. Answer in one short sentence."
-FOLLOW_UP_QUESTION: str = "What did I just tell you in my previous message?"
-ISOLATION_QUESTION: str = "Do you know anything about me from earlier?"
+DB_PATH: Path = Path(__file__).resolve().parent.parent / ".checkpoints.db"
+THREAD_ID: str = "session-1"
 
 
 class ChatState(TypedDict):
@@ -43,53 +46,42 @@ def respond(state: ChatState, model: ChatModel) -> Dict[str, object]:
     return {"messages": [reply]}
 
 
-def build_graph(model: ChatModel) -> CompiledStateGraph:
-    """Compile a single-node chat graph with an in-memory checkpointer.
+def build_graph(
+    model: ChatModel, checkpointer: BaseCheckpointSaver
+) -> CompiledStateGraph:
+    """Compile a single-node chat graph with the given checkpointer.
 
     :param model: Chat model used by the ``respond`` node.
-    :return: Compiled graph that persists state per ``thread_id``.
+    :param checkpointer: Checkpointer that persists state per ``thread_id``.
+    :return: Compiled graph that saves and reloads state across runs.
     """
     builder = StateGraph(ChatState)
     builder.add_node("respond", partial(respond, model=model))
     builder.add_edge(START, "respond")
     builder.add_edge("respond", END)
-    return builder.compile(checkpointer=InMemorySaver())
+    return builder.compile(checkpointer=checkpointer)
 
 
 def main() -> None:
-    """Run two turns on one thread and one turn on a second thread to show persistence and isolation.
+    """Run one turn on ``session-1`` backed by SQLite so re-running resumes the conversation.
 
     :return: None.
     """
     config: RunConfig = load_config()
-    graph = build_graph(create_chat_model(config))
+    model = create_chat_model(config)
+    thread = {"configurable": {"thread_id": THREAD_ID}}
 
-    thread_1 = {"configurable": {"thread_id": "session-1"}}
-    thread_2 = {"configurable": {"thread_id": "session-2"}}
+    with SqliteSaver.from_conn_string(str(DB_PATH)) as checkpointer:
+        graph = build_graph(model, checkpointer)
+        state = graph.invoke(
+            {"messages": [HumanMessage(content=config.prompt)]}, config=thread
+        )
+        saved = graph.get_state(thread)
 
-    print("=== Thread session-1 (Turn 1) ===")
-    print(f"human: {config.prompt}")
-    state_1 = graph.invoke(
-        {"messages": [HumanMessage(content=config.prompt)]}, config=thread_1
+    print(f"ai: {state['messages'][-1].text}")
+    print(
+        f"saved messages in {THREAD_ID} ({DB_PATH.name}): {len(saved.values['messages'])}"
     )
-    print(f"ai: {state_1['messages'][-1].text}")
-
-    print("\n=== Thread session-1 (Turn 2 — same thread_id) ===")
-    print(f"human: {FOLLOW_UP_QUESTION}")
-    state_2 = graph.invoke(
-        {"messages": [HumanMessage(content=FOLLOW_UP_QUESTION)]}, config=thread_1
-    )
-    print(f"ai: {state_2['messages'][-1].text}")
-
-    saved = graph.get_state(thread_1)
-    print(f"saved messages in session-1: {len(saved.values['messages'])}")
-
-    print("\n=== Thread session-2 (new thread_id) ===")
-    print(f"human: {ISOLATION_QUESTION}")
-    state_3 = graph.invoke(
-        {"messages": [HumanMessage(content=ISOLATION_QUESTION)]}, config=thread_2
-    )
-    print(f"ai: {state_3['messages'][-1].text}")
 
 
 if __name__ == "__main__":
