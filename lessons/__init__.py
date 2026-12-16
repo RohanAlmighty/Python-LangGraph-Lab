@@ -14,6 +14,7 @@ LESSONS: Dict[str, str] = {
     "tool_loop": "lessons.tool_loop",
     "checkpointers": "lessons.checkpointers",
     "streaming": "lessons.streaming",
+    "human_in_the_loop": "lessons.human_in_the_loop",
 }
 
-DEFAULT_LESSON: str = "streaming"
+DEFAULT_LESSON: str = "human_in_the_loop"
