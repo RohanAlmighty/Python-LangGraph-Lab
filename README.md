@@ -62,7 +62,7 @@ cp .env.example .env
 
 | Flag | Description |
 | --- | --- |
-| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `checkpointers`). |
+| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `streaming`). |
 | `prompt` | Positional prompt text. Omit to enter interactively. |
 | `--provider` | Provider key from `providers.json` (`ollama`, `groq`, or `gemini`). |
 | `--model` | Model alias from `providers.json` (e.g. `qwen4b`, `qwen8b`) or full model name. |
@@ -78,6 +78,7 @@ cp .env.example .env
   - `reducers_and_messages.py`: Keep a growing message history with `Annotated[..., add_messages]`. Two model nodes each add a reply, and the reducer appends them instead of overwriting.
   - `tool_loop.py`: Build a tool-calling loop by hand with `ToolNode`, `tools_condition`, and a cycle back to the model node.
   - `checkpointers.py`: Persist memory across process restarts with `SqliteSaver` and `thread_id`, and inspect saved state with `get_state`.
+  - `streaming.py`: Compare `updates`, `values`, and `messages` stream modes on the same graph run.
 - `main.py`: Entry point that runs the latest lesson by default, or any lesson via `--lesson`.
 - `config.py`: CLI argument parsing, environment variable lookup, provider config loading, and `create_chat_model`. Gemini uses `ChatGoogleGenerativeAI` (`langchain-google-genai`) so tool calls keep Gemini's `thought_signature`; other providers use `ChatOpenAI`.
 - `providers.json`: Provider endpoints, default models, and reasoning settings.
@@ -91,8 +92,8 @@ Each lesson builds on the one before it. Items are checked off after they are te
 - [x] **Edges and conditional routing**: [`lessons/conditional_routing.py`](lessons/conditional_routing.py). A model node labels the question, and `add_conditional_edges` routes to one of two answer nodes.
 - [x] **Reducers and messages**: [`lessons/reducers_and_messages.py`](lessons/reducers_and_messages.py). Keep a growing message history with `Annotated[..., add_messages]`, so each node's reply is appended instead of replacing the list.
 - [x] **Tool-calling loop**: [`lessons/tool_loop.py`](lessons/tool_loop.py). Build the model -> tools -> model loop by hand with `ToolNode` and `tools_condition`.
-- [ ] **Checkpointers**: [`lessons/checkpointers.py`](lessons/checkpointers.py). Persist memory across process restarts with `SqliteSaver` and `thread_id` (replacing `RunnableWithMessageHistory`).
-- [ ] **Streaming modes**: Compare `updates`, `values`, and `messages` streaming.
+- [x] **Checkpointers**: [`lessons/checkpointers.py`](lessons/checkpointers.py). Persist memory across process restarts with `SqliteSaver` and `thread_id` (replacing `RunnableWithMessageHistory`).
+- [x] **Streaming modes**: [`lessons/streaming.py`](lessons/streaming.py). Compare `updates`, `values`, and `messages` streaming on the same graph run.
 - [ ] **Human-in-the-loop**: Pause with `interrupt()` and resume with `Command(resume=...)`.
 - [ ] **Interactive graph**: Combine tools, checkpoints, streaming, and interrupts in one chat graph.
 
