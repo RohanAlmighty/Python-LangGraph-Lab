@@ -62,7 +62,7 @@ cp .env.example .env
 
 | Flag | Description |
 | --- | --- |
-| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `human_in_the_loop`). |
+| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `interactive_graph`). |
 | `prompt` | Positional prompt text. Omit to enter interactively. |
 | `--provider` | Provider key from `providers.json` (`ollama`, `groq`, or `gemini`). |
 | `--model` | Model alias from `providers.json` (e.g. `qwen4b`, `qwen8b`) or full model name. |
@@ -80,6 +80,7 @@ cp .env.example .env
   - `checkpointers.py`: Persist memory across process restarts with `SqliteSaver` and `thread_id`, and inspect saved state with `get_state`.
   - `streaming.py`: Compare `updates`, `values`, and `messages` stream modes on the same graph run.
   - `human_in_the_loop.py`: Pause a graph with `interrupt()`, get a human decision, and resume with `Command(resume=...)`.
+  - `interactive_graph.py`: Chat loop that combines tools, SQLite memory, streaming, and approval interrupts before each tool call.
 - `main.py`: Entry point that runs the latest lesson by default, or any lesson via `--lesson`.
 - `config.py`: CLI argument parsing, environment variable lookup, provider config loading, and `create_chat_model`. Gemini uses `ChatGoogleGenerativeAI` (`langchain-google-genai`) so tool calls keep Gemini's `thought_signature`; other providers use `ChatOpenAI`.
 - `providers.json`: Provider endpoints, default models, and reasoning settings.
@@ -95,8 +96,8 @@ Each lesson builds on the one before it. Items are checked off after they are te
 - [x] **Tool-calling loop**: [`lessons/tool_loop.py`](lessons/tool_loop.py). Build the model -> tools -> model loop by hand with `ToolNode` and `tools_condition`.
 - [x] **Checkpointers**: [`lessons/checkpointers.py`](lessons/checkpointers.py). Persist memory across process restarts with `SqliteSaver` and `thread_id` (replacing `RunnableWithMessageHistory`).
 - [x] **Streaming modes**: [`lessons/streaming.py`](lessons/streaming.py). Compare `updates`, `values`, and `messages` streaming on the same graph run.
-- [ ] **Human-in-the-loop**: [`lessons/human_in_the_loop.py`](lessons/human_in_the_loop.py). Pause with `interrupt()` and resume with `Command(resume=...)`.
-- [ ] **Interactive graph**: Combine tools, checkpoints, streaming, and interrupts in one chat graph.
+- [x] **Human-in-the-loop**: [`lessons/human_in_the_loop.py`](lessons/human_in_the_loop.py). Pause with `interrupt()` and resume with `Command(resume=...)`.
+- [ ] **Interactive graph**: [`lessons/interactive_graph.py`](lessons/interactive_graph.py). Combine tools, checkpoints, streaming, and interrupts in one chat graph.
 
 ## Lesson Notes
 
@@ -133,6 +134,6 @@ Each lesson builds on the one before it. Items are checked off after they are te
 - `graph.invoke(Command(resume=answer), config=...)` restarts the paused node, and `interrupt()` returns `answer`.
 - The paused node runs again from the top on resume, so keep code before `interrupt()` free of side effects.
 - Interrupts need a checkpointer. This lesson uses `InMemorySaver` because pause and resume happen in one run.
-- `SqliteSaver.from_conn_string(".checkpoints.db")` persists checkpoints to a local SQLite file so memory survives process restarts.
+- `SqliteSaver.from_conn_string(str(checkpoint_db_path()))` persists checkpoints to a local SQLite file so memory survives process restarts. The file lives in `~/.cache/python-langgraph-lab/checkpoints.db`, outside the project, because OneDrive sync caused `disk I/O error` writes.
 - Pass `config={"configurable": {"thread_id": "session-1"}}` to `invoke` so LangGraph loads prior messages from disk — each run only passes the new `HumanMessage`.
-- `graph.get_state(config)` reads back the saved state; delete `.checkpoints.db` to reset the conversation.
+- `graph.get_state(config)` reads back the saved state; delete `~/.cache/python-langgraph-lab/checkpoints.db` to reset the conversation.

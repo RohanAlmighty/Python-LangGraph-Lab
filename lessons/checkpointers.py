@@ -2,14 +2,13 @@
 Lesson 5: persist memory across process restarts with ``SqliteSaver`` and ``thread_id``.
 
 - Checkpointer: ``builder.compile(checkpointer=checkpointer)`` saves state after every node
-  into a local SQLite database (``.checkpoints.db``).
+  into a local SQLite database (``checkpoint_db_path()``, in your user cache folder).
 - Thread config: passing ``{"configurable": {"thread_id": "session-1"}}`` loads prior messages
   from disk, so running the script a second time resumes the same conversation.
 - State inspection: ``graph.get_state(thread)`` reads back the saved message history.
 """
 
 from functools import partial
-from pathlib import Path
 from typing import Annotated, Dict, List, TypedDict
 
 from langchain_core.messages import AnyMessage, HumanMessage
@@ -19,10 +18,15 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.graph.state import CompiledStateGraph
 
-from config import ChatModel, RunConfig, create_chat_model, load_config
+from config import (
+    ChatModel,
+    RunConfig,
+    checkpoint_db_path,
+    create_chat_model,
+    load_config,
+)
 
 SYSTEM_PROMPT: str = "You are a helpful assistant. Answer in one short sentence."
-DB_PATH: Path = Path(__file__).resolve().parent.parent / ".checkpoints.db"
 THREAD_ID: str = "session-1"
 
 
@@ -71,7 +75,7 @@ def main() -> None:
     model = create_chat_model(config)
     thread = {"configurable": {"thread_id": THREAD_ID}}
 
-    with SqliteSaver.from_conn_string(str(DB_PATH)) as checkpointer:
+    with SqliteSaver.from_conn_string(str(checkpoint_db_path())) as checkpointer:
         graph = build_graph(model, checkpointer)
         state = graph.invoke(
             {"messages": [HumanMessage(content=config.prompt)]}, config=thread
@@ -80,7 +84,7 @@ def main() -> None:
 
     print(f"ai: {state['messages'][-1].text}")
     print(
-        f"saved messages in {THREAD_ID} ({DB_PATH.name}): {len(saved.values['messages'])}"
+        f"saved messages in {THREAD_ID} ({checkpoint_db_path()}): {len(saved.values['messages'])}"
     )
 
 
