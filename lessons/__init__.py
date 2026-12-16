@@ -10,6 +10,7 @@ from typing import Dict
 LESSONS: Dict[str, str] = {
     "state_and_nodes": "lessons.state_and_nodes",
     "conditional_routing": "lessons.conditional_routing",
+    "reducers_and_messages": "lessons.reducers_and_messages",
 }
 
-DEFAULT_LESSON: str = "conditional_routing"
+DEFAULT_LESSON: str = "reducers_and_messages"

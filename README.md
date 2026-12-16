@@ -16,7 +16,7 @@ Each LangGraph topic has its own file in `lessons/`. Shared setup (CLI parsing a
 - [`uv`](https://docs.astral.sh/uv/)
 - One of the configured OpenAI-compatible providers:
   - **Ollama** running locally at `http://localhost:11434/v1`, with `qwen3:4b` (`qwen4b`, default), `qwen3:8b` (`qwen8b`), and `phi4-mini` (`phi4mini`)
-  - **Groq** with a `GROQ_API_KEY` environment variable
+  - **Groq** with a `GROQ_API_KEY` environment variable (`openai/gpt-oss-20b` default)
   - **Gemini** with a `GEMINI_API_KEY` environment variable (`gemini-3.5-flash-lite` default)
 
 ## Getting Started
@@ -62,7 +62,7 @@ cp .env.example .env
 
 | Flag | Description |
 | --- | --- |
-| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `conditional_routing`). |
+| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `reducers_and_messages`). |
 | `prompt` | Positional prompt text. Omit to enter interactively. |
 | `--provider` | Provider key from `providers.json` (`ollama`, `groq`, or `gemini`). |
 | `--model` | Model alias from `providers.json` (e.g. `qwen4b`, `qwen8b`) or full model name. |
@@ -75,6 +75,7 @@ cp .env.example .env
 - `lessons/`: One file per LangGraph topic. Read and edit these while learning. New lessons are registered in `lessons/__init__.py`.
   - `state_and_nodes.py`: Define a `TypedDict` state, write nodes that return partial updates, and wire them with `START`, edges, and `END`. One node calls the chat model to answer the question.
   - `conditional_routing.py`: A model node labels the question as `factual` or `opinion`, and `add_conditional_edges` sends it to one of two answer nodes.
+  - `reducers_and_messages.py`: Keep a growing message history with `Annotated[..., add_messages]`. Two model nodes each add a reply, and the reducer appends them instead of overwriting.
 - `main.py`: Entry point that runs the latest lesson by default, or any lesson via `--lesson`.
 - `config.py`: CLI argument parsing, environment variable lookup, provider config loading, and `create_chat_model`.
 - `providers.json`: Provider endpoints, default models, and reasoning settings.
@@ -86,7 +87,7 @@ Each lesson builds on the one before it. Items are checked off after they are te
 
 - [x] **State and nodes**: [`lessons/state_and_nodes.py`](lessons/state_and_nodes.py). Define a `TypedDict` state, write nodes that return partial updates, connect them in a `StateGraph`, and call `invoke`. One node calls the chat model through `create_chat_model`.
 - [x] **Edges and conditional routing**: [`lessons/conditional_routing.py`](lessons/conditional_routing.py). A model node labels the question, and `add_conditional_edges` routes to one of two answer nodes.
-- [ ] **Reducers and messages**: Append to state with `Annotated` reducers and `add_messages`.
+- [ ] **Reducers and messages**: [`lessons/reducers_and_messages.py`](lessons/reducers_and_messages.py). Keep a growing message history with `Annotated[..., add_messages]`, so each node's reply is appended instead of replacing the list.
 - [ ] **Tool-calling loop**: Build the model -> tools -> model loop by hand with `ToolNode` and a conditional edge.
 - [ ] **Checkpointers**: Keep memory across turns with `InMemorySaver` and `thread_id` (replacing `RunnableWithMessageHistory`).
 - [ ] **Streaming modes**: Compare `updates`, `values`, and `messages` streaming.
@@ -108,3 +109,9 @@ Each lesson builds on the one before it. Items are checked off after they are te
 - `add_conditional_edges(source, route, path_map)` runs `route` on the state after `source` finishes. The string it returns is looked up in `path_map` to pick the next node.
 - The classify node reads the label from the last word of the reply, because small models often add extra text before the label.
 - Both branches end at `write_report`, so the graph still finishes in one place.
+
+### Reducers and messages
+
+- A reducer is set in the state type: `Annotated[List[AnyMessage], add_messages]`. Without it, each node's update replaces the previous value.
+- `add_messages` appends each returned message to the list, so the second model node sees the first reply.
+- The lesson's verification also showed the difference: two writes to a plain list leave only the last message.
