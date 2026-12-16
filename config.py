@@ -96,12 +96,6 @@ def load_config() -> RunConfig:
     if args.provider not in providers:
         raise ValueError(f"Unsupported provider '{args.provider}'.")
 
-    prompt: str = (
-        args.prompt if args.prompt is not None else input("Enter prompt: ")
-    ).strip()
-    if not prompt:
-        raise ValueError("Prompt cannot be empty.")
-
     provider = providers[args.provider]
     model_aliases: Dict[str, str] = dict(provider.get("models") or {})  # type: ignore[arg-type]
     requested_model: str = (args.model or "").strip()
@@ -140,6 +134,12 @@ def load_config() -> RunConfig:
             model_options["temperature"] = args.temperature
     if args.max_tokens is not None:
         model_options["max_tokens"] = args.max_tokens
+
+    prompt: str = (
+        args.prompt if args.prompt is not None else input("Enter prompt: ")
+    ).strip()
+    if not prompt:
+        raise ValueError("Prompt cannot be empty.")
 
     return RunConfig(
         prompt=prompt,
