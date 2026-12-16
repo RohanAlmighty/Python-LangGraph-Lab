@@ -97,7 +97,7 @@ def load_config() -> RunConfig:
         raise ValueError(f"Unsupported provider '{args.provider}'.")
 
     prompt: str = (
-        args.prompt if args.prompt is not None else input("Ask a question: ")
+        args.prompt if args.prompt is not None else input("Enter prompt: ")
     ).strip()
     if not prompt:
         raise ValueError("Prompt cannot be empty.")
