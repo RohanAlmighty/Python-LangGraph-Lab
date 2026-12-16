@@ -78,7 +78,7 @@ cp .env.example .env
   - `reducers_and_messages.py`: Keep a growing message history with `Annotated[..., add_messages]`. Two model nodes each add a reply, and the reducer appends them instead of overwriting.
   - `tool_loop.py`: Build a tool-calling loop by hand with `ToolNode`, `tools_condition`, and a cycle back to the model node.
 - `main.py`: Entry point that runs the latest lesson by default, or any lesson via `--lesson`.
-- `config.py`: CLI argument parsing, environment variable lookup, provider config loading, and `create_chat_model`.
+- `config.py`: CLI argument parsing, environment variable lookup, provider config loading, and `create_chat_model`. Gemini uses `ChatGoogleGenerativeAI` (`langchain-google-genai`) so tool calls keep Gemini's `thought_signature`; other providers use `ChatOpenAI`.
 - `providers.json`: Provider endpoints, default models, and reasoning settings.
 - `.env.example`: Template for the local `.env` file.
 
@@ -89,7 +89,7 @@ Each lesson builds on the one before it. Items are checked off after they are te
 - [x] **State and nodes**: [`lessons/state_and_nodes.py`](lessons/state_and_nodes.py). Define a `TypedDict` state, write nodes that return partial updates, connect them in a `StateGraph`, and call `invoke`. One node calls the chat model through `create_chat_model`.
 - [x] **Edges and conditional routing**: [`lessons/conditional_routing.py`](lessons/conditional_routing.py). A model node labels the question, and `add_conditional_edges` routes to one of two answer nodes.
 - [x] **Reducers and messages**: [`lessons/reducers_and_messages.py`](lessons/reducers_and_messages.py). Keep a growing message history with `Annotated[..., add_messages]`, so each node's reply is appended instead of replacing the list.
-- [ ] **Tool-calling loop**: [`lessons/tool_loop.py`](lessons/tool_loop.py). Build the model -> tools -> model loop by hand with `ToolNode` and `tools_condition`.
+- [x] **Tool-calling loop**: [`lessons/tool_loop.py`](lessons/tool_loop.py). Build the model -> tools -> model loop by hand with `ToolNode` and `tools_condition`.
 - [ ] **Checkpointers**: Keep memory across turns with `InMemorySaver` and `thread_id` (replacing `RunnableWithMessageHistory`).
 - [ ] **Streaming modes**: Compare `updates`, `values`, and `messages` streaming.
 - [ ] **Human-in-the-loop**: Pause with `interrupt()` and resume with `Command(resume=...)`.
