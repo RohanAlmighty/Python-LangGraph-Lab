@@ -97,7 +97,7 @@ Each lesson builds on the one before it. Items are checked off after they are te
 - [x] **Checkpointers**: [`lessons/checkpointers.py`](lessons/checkpointers.py). Persist memory across process restarts with `SqliteSaver` and `thread_id` (replacing `RunnableWithMessageHistory`).
 - [x] **Streaming modes**: [`lessons/streaming.py`](lessons/streaming.py). Compare `updates`, `values`, and `messages` streaming on the same graph run.
 - [x] **Human-in-the-loop**: [`lessons/human_in_the_loop.py`](lessons/human_in_the_loop.py). Pause with `interrupt()` and resume with `Command(resume=...)`.
-- [ ] **Interactive graph**: [`lessons/interactive_graph.py`](lessons/interactive_graph.py). Combine tools, checkpoints, streaming, and interrupts in one chat graph.
+- [x] **Interactive graph**: [`lessons/interactive_graph.py`](lessons/interactive_graph.py). Combine tools, checkpoints, streaming, and interrupts in one chat graph.
 
 ## Lesson Notes
 
