@@ -17,7 +17,7 @@ Each LangGraph topic has its own file in `lessons/`. Shared setup (CLI parsing a
 - One of the configured OpenAI-compatible providers:
   - **Ollama** running locally at `http://localhost:11434/v1`, with `qwen3:4b` (`qwen4b`, default), `qwen3:8b` (`qwen8b`), and `phi4-mini` (`phi4mini`)
   - **Groq** with a `GROQ_API_KEY` environment variable
-  - **Gemini** with a `GEMINI_API_KEY` environment variable (`gemini-2.5-flash` default)
+  - **Gemini** with a `GEMINI_API_KEY` environment variable (`gemini-3.5-flash-lite` default)
 
 ## Getting Started
 
