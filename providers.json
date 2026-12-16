@@ -6,8 +6,7 @@
     "default_model": "gemini-3.5-flash-lite",
     "models": {
       "flash-lite": "gemini-3.5-flash-lite",
-      "flash": "gemini-3.8-flash",
-      "hydrogen": "gemini-4-hydrogen"
+      "flash": "gemini-3.8-flash"
     },
     "use_responses_api": false
   },
