@@ -51,7 +51,13 @@ def summarize(state: ChatState, model: ChatModel) -> Dict[str, object]:
     :param model: Chat model that writes the summary.
     :return: Partial update containing a new ``messages`` entry.
     """
-    summary = model.invoke([("system", SUMMARY_PROMPT), *state["messages"]])
+    summary = model.invoke(
+        [
+            ("system", SUMMARY_PROMPT),
+            *state["messages"],
+            ("human", "Summarize the conversation above in one sentence."),
+        ]
+    )
     return {"messages": [summary]}
 
 
