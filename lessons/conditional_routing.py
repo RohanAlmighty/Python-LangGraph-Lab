@@ -19,11 +19,14 @@ FACTUAL: str = "factual"
 OPINION: str = "opinion"
 
 CLASSIFY_PROMPT: str = (
-    "Classify the user's question. Reply with one word: 'opinion' if it asks for a "
-    "recommendation, judgment, or subjective view; otherwise reply 'factual'."
+    "Decide whether the user's question is 'factual' or 'opinion'. "
+    "A factual question has one answer that can be checked. "
+    "An opinion question has no single checkable answer: reasonable people disagree, "
+    "or the answer depends on values, preferences, or judgment. "
+    "Reply with one word: 'factual' or 'opinion'."
 )
-FACTUAL_PROMPT: str = "Answer the factual question in two or three sentences."
-OPINION_PROMPT: str = "Give two pros, two cons, and a one-sentence conclusion."
+FACTUAL_PROMPT: str = "Answer the factual question in one short sentence."
+OPINION_PROMPT: str = "Give one pro, one con, and a one-sentence conclusion. Keep the whole reply under 60 words."
 
 
 class RouteState(TypedDict):

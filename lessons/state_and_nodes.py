@@ -16,6 +16,8 @@ from langgraph.graph.state import CompiledStateGraph
 
 from config import ChatModel, RunConfig, create_chat_model, load_config
 
+ANSWER_PROMPT: str = "Answer the question in one or two short sentences."
+
 
 class ReportState(TypedDict):
     """State shared by every node in the graph.
@@ -53,13 +55,13 @@ def count_words(state: ReportState) -> Dict[str, object]:
 
 
 def answer_question(state: ReportState, model: ChatModel) -> Dict[str, object]:
-    """Ask the chat model to answer the cleaned question.
+    """Ask the chat model to answer the cleaned question in a short reply.
 
     :param state: Current graph state.
     :param model: Chat model that writes the answer.
     :return: Partial update containing the ``answer`` key.
     """
-    response = model.invoke(state["cleaned"])
+    response = model.invoke([("system", ANSWER_PROMPT), ("human", state["cleaned"])])
     return {"answer": response.text}
 
 
