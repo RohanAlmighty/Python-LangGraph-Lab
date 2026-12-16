@@ -17,6 +17,7 @@ Each LangGraph topic has its own file in `lessons/`. Shared setup (CLI parsing a
 - One of the configured OpenAI-compatible providers:
   - **Ollama** running locally at `http://localhost:11434/v1`, with `qwen3:4b` (`qwen4b`, default), `qwen3:8b` (`qwen8b`), and `phi4-mini` (`phi4mini`)
   - **Groq** with a `GROQ_API_KEY` environment variable
+  - **Gemini** with a `GEMINI_API_KEY` environment variable (`gemini-2.5-flash` default)
 
 ## Getting Started
 
@@ -53,8 +54,9 @@ Put your settings in a `.env` file at the project root. VS Code loads it into th
 cp .env.example .env
 ```
 
-- `LLM_PROVIDER`: Default provider (`ollama` or `groq`). Defaults to `ollama`.
+- `LLM_PROVIDER`: Default provider (`ollama`, `groq`, or `gemini`). Defaults to `ollama`.
 - `GROQ_API_KEY`: Required only when using `--provider groq` or `LLM_PROVIDER=groq`.
+- `GEMINI_API_KEY`: Required only when using `--provider gemini` or `LLM_PROVIDER=gemini`.
 
 ### CLI Options
 
@@ -62,7 +64,7 @@ cp .env.example .env
 | --- | --- |
 | `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `conditional_routing`). |
 | `prompt` | Positional prompt text. Omit to enter interactively. |
-| `--provider` | Provider key from `providers.json` (`ollama` or `groq`). |
+| `--provider` | Provider key from `providers.json` (`ollama`, `groq`, or `gemini`). |
 | `--model` | Model alias from `providers.json` (e.g. `qwen4b`, `qwen8b`) or full model name. |
 | `--reasoning-effort` | Override the provider's reasoning effort (e.g. `low`, `medium`, `high`). |
 | `--temperature` | Sampling temperature (`0` is most deterministic). Applies to every lesson that calls a model. |
