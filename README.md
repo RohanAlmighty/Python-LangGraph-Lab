@@ -62,7 +62,7 @@ cp .env.example .env
 
 | Flag | Description |
 | --- | --- |
-| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `reducers_and_messages`). |
+| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `tool_loop`). |
 | `prompt` | Positional prompt text. Omit to enter interactively. |
 | `--provider` | Provider key from `providers.json` (`ollama`, `groq`, or `gemini`). |
 | `--model` | Model alias from `providers.json` (e.g. `qwen4b`, `qwen8b`) or full model name. |
@@ -76,6 +76,7 @@ cp .env.example .env
   - `state_and_nodes.py`: Define a `TypedDict` state, write nodes that return partial updates, and wire them with `START`, edges, and `END`. One node calls the chat model to answer the question.
   - `conditional_routing.py`: A model node labels the question as `factual` or `opinion`, and `add_conditional_edges` sends it to one of two answer nodes.
   - `reducers_and_messages.py`: Keep a growing message history with `Annotated[..., add_messages]`. Two model nodes each add a reply, and the reducer appends them instead of overwriting.
+  - `tool_loop.py`: Build a tool-calling loop by hand with `ToolNode`, `tools_condition`, and a cycle back to the model node.
 - `main.py`: Entry point that runs the latest lesson by default, or any lesson via `--lesson`.
 - `config.py`: CLI argument parsing, environment variable lookup, provider config loading, and `create_chat_model`.
 - `providers.json`: Provider endpoints, default models, and reasoning settings.
@@ -87,8 +88,8 @@ Each lesson builds on the one before it. Items are checked off after they are te
 
 - [x] **State and nodes**: [`lessons/state_and_nodes.py`](lessons/state_and_nodes.py). Define a `TypedDict` state, write nodes that return partial updates, connect them in a `StateGraph`, and call `invoke`. One node calls the chat model through `create_chat_model`.
 - [x] **Edges and conditional routing**: [`lessons/conditional_routing.py`](lessons/conditional_routing.py). A model node labels the question, and `add_conditional_edges` routes to one of two answer nodes.
-- [ ] **Reducers and messages**: [`lessons/reducers_and_messages.py`](lessons/reducers_and_messages.py). Keep a growing message history with `Annotated[..., add_messages]`, so each node's reply is appended instead of replacing the list.
-- [ ] **Tool-calling loop**: Build the model -> tools -> model loop by hand with `ToolNode` and a conditional edge.
+- [x] **Reducers and messages**: [`lessons/reducers_and_messages.py`](lessons/reducers_and_messages.py). Keep a growing message history with `Annotated[..., add_messages]`, so each node's reply is appended instead of replacing the list.
+- [ ] **Tool-calling loop**: [`lessons/tool_loop.py`](lessons/tool_loop.py). Build the model -> tools -> model loop by hand with `ToolNode` and `tools_condition`.
 - [ ] **Checkpointers**: Keep memory across turns with `InMemorySaver` and `thread_id` (replacing `RunnableWithMessageHistory`).
 - [ ] **Streaming modes**: Compare `updates`, `values`, and `messages` streaming.
 - [ ] **Human-in-the-loop**: Pause with `interrupt()` and resume with `Command(resume=...)`.
@@ -115,3 +116,10 @@ Each lesson builds on the one before it. Items are checked off after they are te
 - A reducer is set in the state type: `Annotated[List[AnyMessage], add_messages]`. Without it, each node's update replaces the previous value.
 - `add_messages` appends each returned message to the list, so the second model node sees the first reply.
 - The lesson's verification also showed the difference: two writes to a plain list leave only the last message.
+
+### Tool-calling loop
+
+- `call_model` binds `get_current_time` and `days_until` to the model.
+- `tools_condition` is a built-in router: if the last `AIMessage` has `tool_calls`, it routes to `tools` (`ToolNode`); otherwise it routes to `END`.
+- The plain edge `tools -> call_model` creates the loop so the model sees tool results and decides whether to call another tool or give a final answer.
+- Use `qwen8b`, `groq`, or `gemini` for tool calling (`phi4mini` does not call tools reliably).
