@@ -48,7 +48,7 @@ uv run python main.py
 
 ## Configuration
 
-Put your settings in a `.env` file at the project root. VS Code loads it into the integrated terminal when `python.terminal.useEnvFile` is enabled, so no extra code is needed to read it.
+Put your settings in a `.env` file at the project root. `config.py` loads it automatically with `python-dotenv`, so it works from any terminal. Values already set in the shell take priority over `.env`.
 
 ```bash
 cp .env.example .env

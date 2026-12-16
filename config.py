@@ -9,7 +9,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Optional
 
+from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
+
+# Load .env into os.environ without overriding variables already set in the shell.
+load_dotenv(Path(__file__).with_name(".env"), override=False)
 
 ChatModel = ChatOpenAI
 
