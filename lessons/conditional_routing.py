@@ -26,7 +26,10 @@ CLASSIFY_PROMPT: str = (
     "Reply with one word: 'factual' or 'opinion'."
 )
 FACTUAL_PROMPT: str = "Answer the factual question in one short sentence."
-OPINION_PROMPT: str = "Give one pro, one con, and a one-sentence conclusion. Keep the whole reply under 60 words."
+OPINION_PROMPT: str = (
+    "Take a clear stance by choosing the best side or option, and give a brief justification. "
+    "Keep the whole reply under 60 words."
+)
 
 
 class RouteState(TypedDict):
@@ -92,7 +95,7 @@ def answer_factual(state: RouteState, model: ChatModel) -> Dict[str, object]:
 
 
 def answer_opinion(state: RouteState, model: ChatModel) -> Dict[str, object]:
-    """Answer an opinion question with pros, cons, and a conclusion.
+    """Answer an opinion question by choosing the best side and justifying it.
 
     :param state: Current graph state.
     :param model: Chat model that writes the answer.

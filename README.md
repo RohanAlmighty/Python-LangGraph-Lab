@@ -82,8 +82,8 @@ cp .env.example .env
 
 Each lesson builds on the one before it. Items are checked off after they are tested live.
 
-- [ ] **State and nodes**: [`lessons/state_and_nodes.py`](lessons/state_and_nodes.py). Define a `TypedDict` state, write nodes that return partial updates, connect them in a `StateGraph`, and call `invoke`. One node calls the chat model through `create_chat_model`.
-- [ ] **Edges and conditional routing**: [`lessons/conditional_routing.py`](lessons/conditional_routing.py). A model node labels the question, and `add_conditional_edges` routes to one of two answer nodes.
+- [x] **State and nodes**: [`lessons/state_and_nodes.py`](lessons/state_and_nodes.py). Define a `TypedDict` state, write nodes that return partial updates, connect them in a `StateGraph`, and call `invoke`. One node calls the chat model through `create_chat_model`.
+- [x] **Edges and conditional routing**: [`lessons/conditional_routing.py`](lessons/conditional_routing.py). A model node labels the question, and `add_conditional_edges` routes to one of two answer nodes.
 - [ ] **Reducers and messages**: Append to state with `Annotated` reducers and `add_messages`.
 - [ ] **Tool-calling loop**: Build the model -> tools -> model loop by hand with `ToolNode` and a conditional edge.
 - [ ] **Checkpointers**: Keep memory across turns with `InMemorySaver` and `thread_id` (replacing `RunnableWithMessageHistory`).
@@ -104,5 +104,5 @@ Each lesson builds on the one before it. Items are checked off after they are te
 ### Edges and conditional routing
 
 - `add_conditional_edges(source, route, path_map)` runs `route` on the state after `source` finishes. The string it returns is looked up in `path_map` to pick the next node.
-- The classify node reads the label from the last word of the reply, because small models often add extra text before the label. Check this with a live run.
+- The classify node reads the label from the last word of the reply, because small models often add extra text before the label.
 - Both branches end at `write_report`, so the graph still finishes in one place.
