@@ -12,6 +12,7 @@ LESSONS: Dict[str, str] = {
     "conditional_routing": "lessons.conditional_routing",
     "reducers_and_messages": "lessons.reducers_and_messages",
     "tool_loop": "lessons.tool_loop",
+    "checkpointers": "lessons.checkpointers",
 }
 
-DEFAULT_LESSON: str = "tool_loop"
+DEFAULT_LESSON: str = "checkpointers"

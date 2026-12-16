@@ -40,7 +40,7 @@ class RunConfig:
     prompt: str
     provider: str
     model: str
-    base_url: str
+    base_url: Optional[str]
     api_key: str
     model_options: Dict[str, object]
     use_responses_api: bool = True
@@ -145,7 +145,7 @@ def load_config() -> RunConfig:
         prompt=prompt,
         provider=args.provider,
         model=model,
-        base_url=str(provider["base_url"]),
+        base_url=str(provider["base_url"]) if provider.get("base_url") else None,
         api_key=api_key,
         model_options=model_options,
         use_responses_api=use_responses_api,

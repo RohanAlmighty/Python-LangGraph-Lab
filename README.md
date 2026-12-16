@@ -14,7 +14,7 @@ Each LangGraph topic has its own file in `lessons/`. Shared setup (CLI parsing a
 
 - Python 3.10+
 - [`uv`](https://docs.astral.sh/uv/)
-- One of the configured OpenAI-compatible providers:
+- One of the configured providers:
   - **Ollama** running locally at `http://localhost:11434/v1`, with `qwen3:4b` (`qwen4b`, default), `qwen3:8b` (`qwen8b`), and `phi4-mini` (`phi4mini`)
   - **Groq** with a `GROQ_API_KEY` environment variable (`openai/gpt-oss-20b` default)
   - **Gemini** with a `GEMINI_API_KEY` environment variable (`gemini-3.5-flash-lite` default)
@@ -62,12 +62,12 @@ cp .env.example .env
 
 | Flag | Description |
 | --- | --- |
-| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `tool_loop`). |
+| `--lesson` | Lesson to run via `main.py` (defaults to the latest lesson, `checkpointers`). |
 | `prompt` | Positional prompt text. Omit to enter interactively. |
 | `--provider` | Provider key from `providers.json` (`ollama`, `groq`, or `gemini`). |
 | `--model` | Model alias from `providers.json` (e.g. `qwen4b`, `qwen8b`) or full model name. |
 | `--reasoning-effort` | Override the provider's reasoning effort (e.g. `low`, `medium`, `high`). |
-| `--temperature` | Sampling temperature (`0` is most deterministic). Applies to every lesson that calls a model. |
+| `--temperature` | Sampling temperature (`0` is most deterministic). Applies to every lesson except Gemini, which ignores it (a note is printed). |
 | `--max-tokens` | Maximum number of tokens in the reply. Applies to every lesson that calls a model. |
 
 ## Project Structure
@@ -77,6 +77,7 @@ cp .env.example .env
   - `conditional_routing.py`: A model node labels the question as `factual` or `opinion`, and `add_conditional_edges` sends it to one of two answer nodes.
   - `reducers_and_messages.py`: Keep a growing message history with `Annotated[..., add_messages]`. Two model nodes each add a reply, and the reducer appends them instead of overwriting.
   - `tool_loop.py`: Build a tool-calling loop by hand with `ToolNode`, `tools_condition`, and a cycle back to the model node.
+  - `checkpointers.py`: Keep memory across turns with `InMemorySaver` and `thread_id`, and inspect saved state with `get_state`.
 - `main.py`: Entry point that runs the latest lesson by default, or any lesson via `--lesson`.
 - `config.py`: CLI argument parsing, environment variable lookup, provider config loading, and `create_chat_model`. Gemini uses `ChatGoogleGenerativeAI` (`langchain-google-genai`) so tool calls keep Gemini's `thought_signature`; other providers use `ChatOpenAI`.
 - `providers.json`: Provider endpoints, default models, and reasoning settings.
@@ -90,7 +91,7 @@ Each lesson builds on the one before it. Items are checked off after they are te
 - [x] **Edges and conditional routing**: [`lessons/conditional_routing.py`](lessons/conditional_routing.py). A model node labels the question, and `add_conditional_edges` routes to one of two answer nodes.
 - [x] **Reducers and messages**: [`lessons/reducers_and_messages.py`](lessons/reducers_and_messages.py). Keep a growing message history with `Annotated[..., add_messages]`, so each node's reply is appended instead of replacing the list.
 - [x] **Tool-calling loop**: [`lessons/tool_loop.py`](lessons/tool_loop.py). Build the model -> tools -> model loop by hand with `ToolNode` and `tools_condition`.
-- [ ] **Checkpointers**: Keep memory across turns with `InMemorySaver` and `thread_id` (replacing `RunnableWithMessageHistory`).
+- [ ] **Checkpointers**: [`lessons/checkpointers.py`](lessons/checkpointers.py). Keep memory across turns with `InMemorySaver` and `thread_id` (replacing `RunnableWithMessageHistory`).
 - [ ] **Streaming modes**: Compare `updates`, `values`, and `messages` streaming.
 - [ ] **Human-in-the-loop**: Pause with `interrupt()` and resume with `Command(resume=...)`.
 - [ ] **Interactive graph**: Combine tools, checkpoints, streaming, and interrupts in one chat graph.
@@ -123,3 +124,9 @@ Each lesson builds on the one before it. Items are checked off after they are te
 - `tools_condition` is a built-in router: if the last `AIMessage` has `tool_calls`, it routes to `tools` (`ToolNode`); otherwise it routes to `END`.
 - The plain edge `tools -> call_model` creates the loop so the model sees tool results and decides whether to call another tool or give a final answer.
 - Use `qwen8b`, `groq`, or `gemini` for tool calling (`phi4mini` does not call tools reliably).
+
+### Checkpointers
+
+- `builder.compile(checkpointer=InMemorySaver())` saves a checkpoint of state after every node.
+- Pass `config={"configurable": {"thread_id": "session-1"}}` to `invoke` so LangGraph loads prior messages for that thread automatically — each turn only passes the new `HumanMessage`.
+- A different `thread_id` starts with an empty history, and `graph.get_state(config)` lets you inspect the saved state.
