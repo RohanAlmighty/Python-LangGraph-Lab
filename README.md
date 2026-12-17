@@ -134,6 +134,6 @@ Each lesson builds on the one before it. Items are checked off after they are te
 - `graph.invoke(Command(resume=answer), config=...)` restarts the paused node, and `interrupt()` returns `answer`.
 - The paused node runs again from the top on resume, so keep code before `interrupt()` free of side effects.
 - Interrupts need a checkpointer. This lesson uses `InMemorySaver` because pause and resume happen in one run.
-- `SqliteSaver.from_conn_string(str(checkpoint_db_path()))` persists checkpoints to a local SQLite file so memory survives process restarts. The file lives in `~/.cache/python-langgraph-lab/checkpoints.db`, outside the project, because OneDrive sync caused `disk I/O error` writes.
+- `SqliteSaver.from_conn_string(str(checkpoint_db_path()))` persists checkpoints to a local SQLite file (`data/checkpoints.db`) so memory survives process restarts.
 - Pass `config={"configurable": {"thread_id": "session-1"}}` to `invoke` so LangGraph loads prior messages from disk — each run only passes the new `HumanMessage`.
-- `graph.get_state(config)` reads back the saved state; delete `~/.cache/python-langgraph-lab/checkpoints.db` to reset the conversation.
+- `graph.get_state(config)` reads back the saved state; delete `data/checkpoints.db` to reset the conversation.

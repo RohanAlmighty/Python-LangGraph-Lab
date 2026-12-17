@@ -20,4 +20,8 @@ dist/
 *.egg-info/
 
 # Local SQLite checkpoints
+data/
 .checkpoints.db*
+*.db
+*.db-shm
+*.db-wal

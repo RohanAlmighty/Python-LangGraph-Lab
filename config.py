@@ -25,14 +25,11 @@ DEFAULT_SETTINGS: Dict[str, object] = {"temperature": 0.2, "max_tokens": 2048}
 
 
 def checkpoint_db_path() -> Path:
-    """Return the SQLite file used for checkpoints, outside the project folder.
-
-    The file lives in the user's cache folder, not in the project, because OneDrive can lock or sync
-    files inside the project and cause ``disk I/O error`` while SQLite writes.
+    """Return the SQLite file used for checkpoints, inside the project's ``data/`` folder.
 
     :return: Path to the checkpoint database. Its parent folder is created if missing.
     """
-    path = Path.home() / ".cache" / "python-langgraph-lab" / "checkpoints.db"
+    path = Path(__file__).resolve().parent / "data" / "checkpoints.db"
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
 

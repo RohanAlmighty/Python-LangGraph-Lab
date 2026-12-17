@@ -2,7 +2,7 @@
 Lesson 5: persist memory across process restarts with ``SqliteSaver`` and ``thread_id``.
 
 - Checkpointer: ``builder.compile(checkpointer=checkpointer)`` saves state after every node
-  into a local SQLite database (``checkpoint_db_path()``, in your user cache folder).
+  into a local SQLite database (``checkpoint_db_path()``, in the project's ``data/`` folder).
 - Thread config: passing ``{"configurable": {"thread_id": "session-1"}}`` loads prior messages
   from disk, so running the script a second time resumes the same conversation.
 - State inspection: ``graph.get_state(thread)`` reads back the saved message history.
